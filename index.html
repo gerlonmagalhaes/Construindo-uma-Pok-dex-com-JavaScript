@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-M" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pokédex DIO</title>
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Reset Básico */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+
+        /* Estilos da Pokédex */
+        .pokedex-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #ffffff;
+            border-radius: 1.5rem; /* Cantos arredondados */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 2px solid #e0e0e0;
+        }
+
+        header {
+            background-color: #d90429; /* Vermelho clássico */
+            padding: 1.5rem;
+            border-bottom: 5px solid #af0320;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Círculo azul (luz) da Pokédex */
+        header::before {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 50px;
+            background-color: #3a86ff;
+            border-radius: 50%;
+            border: 4px solid #ffffff;
+            box-shadow: 0 0 10px #3a86ff;
+        }
+
+        .pokedex-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Tela onde os Pokémon aparecem */
+        .pokemon-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            padding: 1.5rem;
+            min-height: 300px;
+            background-color: #f9f9f9;
+            border-top: 2px solid #ddd;
+            border-bottom: 2px solid #ddd;
+        }
+
+        /* Card de cada Pokémon */
+        .pokemon-card {
+            background-color: #fff;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid #eee;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .pokemon-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .pokemon-card img {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 1rem;
+            image-rendering: pixelated; /* Para um visual mais retrô */
+        }
+
+        .pokemon-id {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #999;
+        }
+
+        .pokemon-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            text-transform: capitalize;
+            margin: 0.25rem 0;
+        }
+
+        .pokemon-types {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .type-badge {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fff;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            text-transform: capitalize;
+        }
+
+        /* Controles (botão de carregar mais) */
+        .controls {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .load-more-btn {
+            background-color: #3a86ff;
+            color: #ffffff;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .load-more-btn:hover {
+            background-color: #3272d9;
+            box-shadow: 0 4px 10px rgba(58, 134, 255, 0.3);
+        }
+
+        /* Animação de Loading */
+        .loader-container {
+            display: none; /* Oculto por padrão */
+            padding: 2rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #e0e0e0;
+            border-bottom-color: #d90429;
+            border-radius: 50%;
+            display: inline-block;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="pokedex-container">
+        <header>
+            <h1 class="pokedex-title">Pokédex</h1>
+        </header>
+
+        <!-- Lista de Pokémon será inserida aqui -->
+        <div class="pokemon-list" id="pokemonList">
+            <!-- Ex:
+            <article class="pokemon-card" style="border-color: #4CAF50;">
+                <img src="https" alt="Nome do Pokémon">
+                <p class="pokemon-id">#001</p>
+                <h2 class="pokemon-name">Bulbasaur</h2>
+                <div class="pokemon-types">
+                    <span class="type-badge" style="background-color: #4CAF50;">Grass</span>
+                    <span class="type-badge" style="background-color: #A040A0;">Poison</span>
+                </div>
+            </article>
+            -->
+        </div>
+        
+        <!-- Loader -->
+        <div class="loader-container" id="loader">
+            <div class="loader"></div>
+        </div>
+
+        <!-- Controles -->
+        <div class="controls">
+            <button class="load-more-btn" id="loadMoreBtn">Carregar Mais</button>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const pokemonListEl = document.getElementById('pokemonList');
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            const loader = document.getElementById('loader');
+
+            // Configuração de paginação
+            let offset = 0;
+            const limit = 20;
+
+            // Mapeamento de cores por tipo
+            const typeColors = {
+                grass: '#78C850',
+                fire: '#F08030',
+                water: '#6890F0',
+                bug: '#A8B820',
+                normal: '#A8A878',
+                poison: '#A040A0',
+                electric: '#F8D030',
+                ground: '#E0C068',
+                fairy: '#EE99AC',
+                fighting: '#C03028',
+                psychic: '#F85888',
+                rock: '#B8A038',
+                ghost: '#705898',
+                ice: '#98D8D8',
+                dragon: '#7038F8',
+                dark: '#705848',
+                steel: '#B8B8D0',
+                flying: '#A890F0',
+            };
+
+            // Função para buscar lista de Pokémon
+            async function fetchPokemonList(offset, limit) {
+                showLoader();
+                try {
+                    const response = await fetch(`https://pokeapi.co/api/v2/pokemon?offset=${offset}&limit=${limit}`);
+                    if (!response.ok) throw new Error('Falha ao buscar dados da API.');
+                    
+                    const data = await response.json();
+                    
+                    // Busca os detalhes de cada Pokémon em paralelo
+                    const detailPromises = data.results.map(pokemon => fetchPokemonDetails(pokemon.url));
+                    const pokemonDetails = await Promise.all(detailPromises);
+
+                    pokemonDetails.forEach(pokemon => {
+                        createPokemonCard(pokemon);
+                    });
+
+                } catch (error) {
+                    console.error("Erro ao buscar Pokémon:", error);
+                    pokemonListEl.innerHTML = '<p>Não foi possível carregar os Pokémon. Tente novamente mais tarde.</p>';
+                } finally {
+                    hideLoader();
+                }
+            }
+
+            // Função para buscar detalhes de um Pokémon específico
+            async function fetchPokemonDetails(url) {
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('Falha ao buscar detalhes do Pokémon.');
+                    const data = await response.json();
+                    return data;
+                } catch (error) {
+                    console.error("Erro ao buscar detalhes:", error);
+                }
+            }
+
+            // Função para criar o card do Pokémon no HTML
+            function createPokemonCard(pokemon) {
+                const card = document.createElement('article');
+                card.className = 'pokemon-card';
+
+                // Formata o ID (ex: #001)
+                const id = pokemon.id.toString().padStart(3, '0');
+                
+                // Pega o primeiro tipo para a cor da borda
+                const mainType = pokemon.types[0].type.name;
+                const cardColor = typeColors[mainType] || '#A8A878'; // Cor normal como padrão
+                card.style.borderColor = cardColor;
+                card.style.borderWidth = '2px';
+                card.style.borderStyle = 'solid';
+
+                // Pega a imagem "dream world" ou a sprite oficial
+                const imageUrl = pokemon.sprites.other['official-artwork'].front_default || pokemon.sprites.front_default;
+
+                // Gera os badges de tipo
+                const typesHtml = pokemon.types.map(typeInfo => {
+                    const typeName = typeInfo.type.name;
+                    const typeColor = typeColors[typeName] || '#A8A878';
+                    return `<span class="type-badge" style="background-color: ${typeColor};">${typeName}</span>`;
+                }).join('');
+
+                card.innerHTML = `
+                    <img src="${imageUrl}" alt="${pokemon.name}">
+                    <p class="pokemon-id">#${id}</p>
+                    <h2 class="pokemon-name">${pokemon.name}</h2>
+                    <div class="pokemon-types">
+                        ${typesHtml}
+                    </div>
+                `;
+                
+                pokemonListEl.appendChild(card);
+            }
+
+            // Funções de controle do loader
+            function showLoader() {
+                loader.style.display = 'flex';
+                loadMoreBtn.style.display = 'none'; // Esconde o botão enquanto carrega
+            }
+
+            function hideLoader() {
+                loader.style.display = 'none';
+                loadMoreBtn.style.display = 'block'; // Mostra o botão
+            }
+
+            // Event Listener para o botão "Carregar Mais"
+            loadMoreBtn.addEventListener('click', () => {
+                offset += limit; // Atualiza o offset para buscar os próximos
+                fetchPokemonList(offset, limit);
+            });
+
+            // Carga inicial
+            fetchPokemonList(offset, limit);
+        });
+    </script>
+</body>
+</html>
